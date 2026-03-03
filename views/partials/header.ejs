@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title || "Gestor de campañas" %></title>
+
+  <!-- Fuente moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Bootswatch -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/flatly/bootstrap.min.css">
+
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="app-bg">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm app-navbar">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-semibold" href="/home">Gestor de campañas</a>
+
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <% if (user) { %>
+        <div class="d-flex align-items-center gap-2 text-white">
+          <div class="app-avatar"><%= (user.nombre || "U").charAt(0).toUpperCase() %></div>
+          <div class="lh-1">
+            <div class="small fw-semibold"><%= user.nombre %></div>
+            <div class="small opacity-75"><%= user.role %></div>
+          </div>
+        </div>
+
+        <a class="btn btn-outline-light btn-sm" href="/logout">Salir</a>
+      <% } %>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">

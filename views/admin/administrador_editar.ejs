@@ -1,0 +1,48 @@
+<%- include("../partials/header", { title: "Editar administrador", user }) %>
+
+<div class="page-head mb-3">
+  <div>
+    <h1 class="h3 mb-1">Editar administrador</h1>
+    <div class="text-muted small">Actualiza datos del administrador.</div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="/admin/administradores" class="btn btn-outline-secondary">Volver</a>
+  </div>
+</div>
+
+<% if (flash) { %>
+  <div class="alert alert-<%= flash.type %> alert-dismissible fade show" role="alert">
+    <%= flash.message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+<% } %>
+
+<div class="card">
+  <div class="card-header fw-semibold">Datos</div>
+  <div class="card-body">
+    <form method="POST" action="/admin/administradores/<%= admin.id_admin %>/editar" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nombre *</label>
+        <input class="form-control" name="nombre" value="<%= admin.nombre %>" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Email *</label>
+        <input class="form-control" type="email" name="email" value="<%= admin.email %>" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Nueva contraseña (opcional)</label>
+        <input class="form-control" type="password" name="contrasena" placeholder="Dejar vacío para no cambiar">
+      </div>
+
+      <div class="col-12 d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="/admin/administradores">Cancelar</a>
+        <button class="btn btn-primary">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>

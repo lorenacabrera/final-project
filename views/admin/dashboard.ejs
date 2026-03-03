@@ -1,0 +1,227 @@
+<%- include("../partials/header", { title: "Panel Administrador", user }) %>
+
+<div class="page-head mb-4">
+  <div>
+    <h1 class="h3 mb-1">Panel Administrador</h1>
+    <div class="text-muted small">
+      Bienvenido, <strong><%= user.nombre %></strong>. Resumen y accesos rápidos.
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-primary" href="/admin/clientes#nuevoCliente">Nuevo cliente</a>
+    <a class="btn btn-sm btn-outline-secondary" href="/admin/campanas">Nueva campaña</a>
+    <a class="btn btn-sm btn-outline-dark" href="/admin/administradores#nuevoAdmin">Nuevo admin</a>
+  </div>
+</div>
+
+<%
+  const euros = (n) => {
+    try {
+      return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Number(n || 0));
+    } catch (e) {
+      return (Number(n || 0).toFixed(2) + " €");
+    }
+  };
+  const fechaES = (d) => {
+    try { return d ? new Date(d).toLocaleDateString("es-ES") : "-"; } catch(e){ return d || "-"; }
+  };
+%>
+
+<div class="row g-4">
+
+  <!-- IZQUIERDA: módulos -->
+  <div class="col-lg-8">
+    <div class="row g-4">
+
+      <div class="col-md-6">
+        <a href="/admin/clientes" class="dashboard-card h-100">
+          <div class="dashboard-icon bg-primary-subtle text-primary">👥</div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-start justify-content-between">
+              <div>
+                <div class="fw-semibold fs-5">Clientes</div>
+                <div class="text-muted small">Altas, edición, fotos y borrado lógico</div>
+              </div>
+              <div class="text-end">
+                <div class="fs-3 fw-bold lh-1"><%= stats?.clientes ?? 0 %></div>
+                <div class="text-muted small">activos</div>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span class="btn btn-sm btn-primary">Gestionar</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-6">
+        <a href="/admin/campanas" class="dashboard-card h-100">
+          <div class="dashboard-icon bg-info-subtle text-info">📣</div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-start justify-content-between">
+              <div>
+                <div class="fw-semibold fs-5">Campañas</div>
+                <div class="text-muted small">Estados, fechas, presupuesto y cliente</div>
+              </div>
+              <div class="text-end">
+                <div class="fs-3 fw-bold lh-1"><%= stats?.campanas ?? 0 %></div>
+                <div class="text-muted small">totales</div>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span class="btn btn-sm btn-info">Gestionar</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-6">
+        <a href="/admin/informes" class="dashboard-card h-100">
+          <div class="dashboard-icon bg-secondary-subtle text-secondary">📄</div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-start justify-content-between">
+              <div>
+                <div class="fw-semibold fs-5">Informes</div>
+                <div class="text-muted small">Subida y consulta por campañas</div>
+              </div>
+              <div class="text-end">
+                <div class="fs-3 fw-bold lh-1"><%= stats?.informes ?? 0 %></div>
+                <div class="text-muted small">subidos</div>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span class="btn btn-sm btn-secondary">Gestionar</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-6">
+        <a href="/admin/conversaciones" class="dashboard-card h-100">
+          <div class="dashboard-icon bg-success-subtle text-success">💬</div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-start justify-content-between">
+              <div>
+                <div class="fw-semibold fs-5">Conversaciones</div>
+                <div class="text-muted small">Mensajería admin ↔ cliente</div>
+              </div>
+              <div class="text-end">
+                <div class="fs-3 fw-bold lh-1"><%= stats?.conversaciones ?? 0 %></div>
+                <div class="text-muted small">abiertas</div>
+              </div>
+            </div>
+
+            <div class="mt-3 d-flex align-items-center justify-content-between">
+              <span class="btn btn-sm btn-success">Abrir</span>
+              <span class="badge text-bg-light"><%= stats?.mensajesNoLeidos ?? 0 %> sin leer</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- ✅ NUEVO: Administradores -->
+      <div class="col-md-6">
+        <a href="/admin/administradores" class="dashboard-card h-100">
+          <div class="dashboard-icon bg-dark-subtle text-dark">🛡️</div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-start justify-content-between">
+              <div>
+                <div class="fw-semibold fs-5">Administradores</div>
+                <div class="text-muted small">Cuentas admin y permisos del panel</div>
+              </div>
+            </div>
+            <div class="mt-3">
+              <span class="btn btn-sm btn-dark">Gestionar</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DERECHA: Resumen ejecutivo -->
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="fw-semibold">Resumen del sistema</div>
+        <span class="badge text-bg-primary">En vivo</span>
+      </div>
+
+      <div class="card-body">
+
+        <div class="app-panel mb-3">
+          <div class="d-flex justify-content-between">
+            <div class="text-muted small">Campañas activas</div>
+            <div class="fw-semibold"><%= stats?.campanasActivas ?? 0 %></div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-2">
+            <div class="text-muted small">Presupuesto total</div>
+            <div class="fw-semibold"><%= euros(stats?.presupuestoTotal ?? 0) %></div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-2">
+            <div class="text-muted small">Mensajes sin leer</div>
+            <div class="fw-semibold"><%= stats?.mensajesNoLeidos ?? 0 %></div>
+          </div>
+        </div>
+
+        <div class="fw-semibold mb-2">Última actividad</div>
+        <ul class="list-group mb-3">
+
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div class="me-3">
+              <div class="fw-semibold">Último cliente</div>
+              <div class="text-muted small"><%= recent?.ultimoCliente?.nombre_empresa || "—" %></div>
+            </div>
+            <span class="badge text-bg-light"><%= fechaES(recent?.ultimoCliente?.fecha_registro) %></span>
+          </li>
+
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div class="me-3">
+              <div class="fw-semibold">Última campaña</div>
+              <div class="text-muted small">
+                <%= recent?.ultimaCampana?.titulo || "—" %>
+                <% if (recent?.ultimaCampana?.estado) { %>
+                  · <span class="text-muted"><%= recent.ultimaCampana.estado %></span>
+                <% } %>
+              </div>
+            </div>
+            <span class="badge text-bg-light"><%= fechaES(recent?.ultimaCampana?.fecha_inicio) %></span>
+          </li>
+
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div class="me-3">
+              <div class="fw-semibold">Último informe</div>
+              <div class="text-muted small">
+                <%= recent?.ultimoInforme?.nombre_archivo || "—" %>
+                <% if (recent?.ultimoInforme?.campana_titulo) { %>
+                  · <span class="text-muted"><%= recent.ultimoInforme.campana_titulo %></span>
+                <% } %>
+              </div>
+            </div>
+            <span class="badge text-bg-light"><%= fechaES(recent?.ultimoInforme?.fecha_subida) %></span>
+          </li>
+
+        </ul>
+
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-primary" href="/admin/clientes#nuevoCliente">Crear cliente</a>
+          <a class="btn btn-outline-info" href="/admin/campanas">Crear campaña</a>
+          <a class="btn btn-outline-success" href="/admin/conversaciones">Abrir chats</a>
+          <a class="btn btn-outline-dark" href="/admin/administradores#nuevoAdmin">Crear admin</a>
+        </div>
+
+        <div class="text-muted small mt-3">
+          Panel ejecutivo con métricas clave y última actividad del sistema.
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<%- include("../partials/footer") %>

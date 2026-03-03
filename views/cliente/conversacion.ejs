@@ -1,0 +1,65 @@
+<%- include("../partials/header", { title: "Mensajería", user }) %>
+
+<%
+  const fechaHoraES = (d) => {
+    try {
+      if (!d) return "";
+      const dt = new Date(d);
+      return dt.toLocaleString("es-ES", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
+    } catch(e){ return d || ""; }
+  };
+%>
+
+<div class="page-head mb-3">
+  <div>
+    <h1 class="h3 mb-1">Mensajería</h1>
+    <div class="text-muted small">
+      Conversación #<%= conv?.id_conversacion %> ·
+      <strong><%= conv?.admin_nombre || "Sin asignar (esperando a un admin)" %></strong>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="/cliente" class="btn btn-outline-secondary">Volver</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body chat-box" id="chatBox">
+    <% if (!mensajes || mensajes.length === 0) { %>
+      <div class="text-muted text-center py-4">Todavía no hay mensajes. Escribe el primero 👇</div>
+    <% } %>
+
+    <% mensajes.forEach(m => { 
+         const soyCliente = !!m.id_cliente_emisor;
+    %>
+      <div class="d-flex mb-2 <%= soyCliente ? "justify-content-end" : "justify-content-start" %>">
+        <div class="message-bubble <%= soyCliente ? "bg-primary text-white" : "bg-white" %>">
+          <div class="small fw-semibold mb-1">
+            <%= soyCliente ? (m.cliente_nombre || "Cliente") : (m.admin_nombre || "Admin") %>
+            <span class="opacity-75 fw-normal"> · <%= fechaHoraES(m.fecha_envio) %></span>
+          </div>
+          <div><%= m.contenido %></div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<form class="card" method="POST" action="/cliente/conversacion/mensajes">
+  <div class="card-body">
+    <input type="hidden" name="id_conversacion" value="<%= conv?.id_conversacion %>">
+    <label class="form-label fw-semibold">Nuevo mensaje</label>
+    <textarea class="form-control mb-2" name="contenido" rows="3" placeholder="Escribe un mensaje..." required></textarea>
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-primary">Enviar</button>
+    </div>
+  </div>
+</form>
+
+<script>
+  const box = document.getElementById("chatBox");
+  if (box) box.scrollTop = box.scrollHeight;
+</script>
+
+<%- include("../partials/footer") %>

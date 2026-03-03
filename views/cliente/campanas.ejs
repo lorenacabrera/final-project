@@ -1,0 +1,110 @@
+<%- include("../partials/header", { title: "Mis campañas", user }) %>
+
+<%
+  const fechaES = (d) => {
+    try { 
+      return d ? new Date(d).toLocaleDateString("es-ES") : "—"; 
+    } catch(e){ 
+      return d || "—"; 
+    }
+  };
+
+  const euros = (n) => {
+    try {
+      return new Intl.NumberFormat("es-ES", { 
+        style: "currency", 
+        currency: "EUR" 
+      }).format(Number(n || 0));
+    } catch(e) {
+      return (Number(n || 0).toFixed(2) + " €");
+    }
+  };
+%>
+
+<div class="page-head mb-4">
+  <div>
+    <h1 class="h3 mb-1">Mis campañas</h1>
+    <div class="text-muted small">
+      Aquí puedes consultar el estado y fechas de tus campañas activas y finalizadas.
+    </div>
+  </div>
+
+  <div>
+    <span class="badge text-bg-primary">
+      Total: <%= campanas.length %>
+    </span>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <% if (campanas.length === 0) { %>
+    <div class="col-12">
+      <div class="card text-center p-4">
+        <div class="fw-semibold mb-2">No tienes campañas todavía</div>
+        <div class="text-muted small">
+          Cuando el administrador cree una campaña para tu empresa, aparecerá aquí.
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <% campanas.forEach(c => { %>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+
+          <div class="fw-semibold">
+            <%= c.titulo %>
+          </div>
+
+          <% const est = (c.estado || "").toLowerCase(); %>
+          <% if (est === "activa") { %>
+            <span class="badge text-bg-success">Activa</span>
+          <% } else if (est === "finalizada") { %>
+            <span class="badge text-bg-secondary">Finalizada</span>
+          <% } else { %>
+            <span class="badge text-bg-warning">Pendiente</span>
+          <% } %>
+
+        </div>
+
+        <div class="card-body">
+
+          <div class="row mb-3">
+            <div class="col-6">
+              <div class="text-muted small">Fecha inicio</div>
+              <div class="fw-semibold">
+                <%= fechaES(c.fecha_inicio) %>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="text-muted small">Fecha fin</div>
+              <div class="fw-semibold">
+                <%= fechaES(c.fecha_fin) %>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-muted small">Presupuesto</div>
+            <div class="fw-semibold">
+              <%= c.presupuesto ? euros(c.presupuesto) : "No especificado" %>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  <% }) %>
+
+</div>
+
+<div class="mt-4">
+  <a href="/cliente" class="btn btn-outline-secondary btn-sm">
+    ← Volver al panel
+  </a>
+</div>
+
+<%- include("../partials/footer") %>

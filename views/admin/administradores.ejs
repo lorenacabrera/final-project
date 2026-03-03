@@ -1,0 +1,142 @@
+<%- include("../partials/header", { title: "Administradores", user }) %>
+
+<div class="page-head mb-3">
+  <div>
+    <h1 class="h3 mb-1">Administradores</h1>
+    <div class="text-muted small">Crea y gestiona cuentas de administradores del sistema.</div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge text-bg-primary">Total: <%= admins?.length || 0 %></span>
+    <a href="#nuevoAdmin" class="btn btn-primary">+ Nuevo</a>
+    <a href="/admin" class="btn btn-outline-secondary">Volver</a>
+  </div>
+</div>
+
+<% if (flash) { %>
+  <div class="alert alert-<%= flash.type %> alert-dismissible fade show" role="alert">
+    <%= flash.message %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+
+  <script>
+    setTimeout(() => {
+      const a = document.querySelector(".alert");
+      if (a) a.classList.remove("show");
+    }, 3000);
+  </script>
+<% } %>
+
+<div id="nuevoAdmin" class="card mb-4">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <div class="fw-semibold">Nuevo administrador</div>
+    <div class="text-muted small">Los campos con * son obligatorios</div>
+  </div>
+
+  <div class="card-body">
+    <form method="POST" action="/admin/administradores" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Nombre *</label>
+        <input class="form-control" name="nombre" placeholder="Ej: Admin 2" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Email *</label>
+        <input class="form-control" type="email" name="email" placeholder="admin2@demo.com" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Contraseña *</label>
+        <input class="form-control" type="password" name="contrasena" placeholder="••••" required>
+        <div class="form-text">De momento sin hash (si quieres lo metemos después).</div>
+      </div>
+
+      <div class="col-12 d-flex justify-content-end">
+        <button class="btn btn-primary">Crear administrador</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="fw-semibold">Listado de administradores</div>
+
+    <div class="d-flex align-items-center gap-2">
+      <input id="searchAdmins" class="form-control form-control-sm app-search"
+             placeholder="Buscar (nombre, email...)">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0" id="tablaAdmins">
+      <thead>
+        <tr>
+          <th>Administrador</th>
+          <th>Email</th>
+          <th style="width: 160px;">Creación</th>
+          <th class="text-end" style="width: 220px;">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% (admins || []).forEach(a => { %>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="chip"><%= (a.nombre || "A").charAt(0).toUpperCase() %></div>
+                <div class="fw-semibold"><%= a.nombre %></div>
+
+                <% if (user?.id_admin === a.id_admin) { %>
+                  <span class="badge text-bg-light">Tú</span>
+                <% } %>
+              </div>
+            </td>
+
+            <td>
+              <a class="text-decoration-none" href="mailto:<%= a.email %>"><%= a.email %></a>
+            </td>
+
+            <td class="text-muted">
+              <%
+                let fa = "-";
+                try { fa = a.fecha_creacion ? new Date(a.fecha_creacion).toLocaleDateString("es-ES") : "-"; } catch(e){}
+              %>
+              <%= fa %>
+            </td>
+
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="/admin/administradores/<%= a.id_admin %>/editar">Editar</a>
+
+              <form method="POST" action="/admin/administradores/<%= a.id_admin %>/eliminar" class="d-inline"
+                    onsubmit="return confirm('¿Seguro que quieres eliminar este administrador?');">
+                <button class="btn btn-sm btn-outline-danger" <%= (user?.id_admin === a.id_admin) ? "disabled" : "" %>>
+                  Borrar
+                </button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (!admins || admins.length === 0) { %>
+    <div class="p-4 text-center text-muted">
+      No hay administradores (además del principal). Crea el primero arriba.
+    </div>
+  <% } %>
+</div>
+
+<script>
+  const input = document.getElementById("searchAdmins");
+  const table = document.getElementById("tablaAdmins");
+  input?.addEventListener("input", () => {
+    const q = input.value.toLowerCase();
+    [...table.tBodies[0].rows].forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+</script>
+
+<%- include("../partials/footer") %>

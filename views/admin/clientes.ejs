@@ -1,0 +1,157 @@
+<%- include("../partials/header", { title: "Clientes", user }) %>
+
+<div class="page-head mb-3">
+  <div>
+    <h1 class="h3 mb-1">Clientes</h1>
+    <div class="text-muted small">Crea y gestiona clientes (empresa, contacto y acceso).</div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge text-bg-primary">Total: <%= clientes.length %></span>
+    <a href="#nuevoCliente" class="btn btn-primary">+ Nuevo</a>
+    <a href="/admin" class="btn btn-outline-secondary">Volver</a>
+  </div>
+</div>
+
+<div id="nuevoCliente" class="card mb-4">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <div class="fw-semibold">Nuevo cliente</div>
+    <div class="text-muted small">Los campos con * son obligatorios</div>
+  </div>
+
+  <div class="card-body">
+    <form method="POST" action="/admin/clientes" enctype="multipart/form-data" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Empresa *</label>
+        <input class="form-control" name="nombre_empresa" placeholder="Ej: Palacio Oriental" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Persona de contacto</label>
+        <input class="form-control" name="persona_contacto" placeholder="Ej: Jesús">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Teléfono</label>
+        <input class="form-control" name="telefono" placeholder="600 000 000">
+      </div>
+
+      <div class="col-md-5">
+        <label class="form-label">Email *</label>
+        <input class="form-control" type="email" name="email" placeholder="cliente@empresa.com" required>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Contraseña *</label>
+        <input class="form-control" type="password" name="contrasena" placeholder="••••" required>
+        <div class="form-text">Contraseña de la cuenta.</div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Foto (opcional)</label>
+        <input class="form-control" type="file" name="foto" accept="image/png,image/jpeg,image/webp">
+        <div class="form-text">Máx. 2MB (JPG/PNG/WebP)</div>
+      </div>
+
+      <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+        <button class="btn btn-primary">Crear cliente</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="fw-semibold">Listado de clientes</div>
+
+    <div class="d-flex align-items-center gap-2">
+      <input id="searchClientes" class="form-control form-control-sm app-search"
+             placeholder="Buscar (empresa, email, contacto...)">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0" id="tablaClientes">
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Contacto</th>
+          <th>Teléfono</th>
+          <th>Email</th>
+          <th style="width: 140px;">Registro</th>
+          <th class="text-end" style="width: 190px;">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% clientes.forEach(c => { %>
+          <tr>
+
+            <!-- EMPRESA + FOTO -->
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <% if (c.foto) { %>
+                  <div class="client-photo-wrap">
+                    <img src="<%= c.foto %>" class="client-photo" alt="Foto cliente">
+                  </div>
+                <% } else { %>
+                  <div class="chip">
+                    <%= (c.nombre_empresa || "C").charAt(0).toUpperCase() %>
+                  </div>
+                <% } %>
+
+                <div class="fw-semibold"><%= c.nombre_empresa %></div>
+              </div>
+            </td>
+
+            <td><%= c.persona_contacto || "-" %></td>
+            <td><%= c.telefono || "-" %></td>
+
+            <td>
+              <a class="text-decoration-none" href="mailto:<%= c.email %>"><%= c.email %></a>
+            </td>
+
+            <td class="text-muted">
+              <%
+                let fr = "";
+                try {
+                  fr = c.fecha_registro ? new Date(c.fecha_registro).toLocaleDateString("es-ES") : "-";
+                } catch(e) { fr = c.fecha_registro || "-"; }
+              %>
+              <%= fr %>
+            </td>
+
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="/admin/clientes/<%= c.id_cliente %>/editar">Editar</a>
+
+              <form method="POST" action="/admin/clientes/<%= c.id_cliente %>/eliminar" class="d-inline"
+                    onsubmit="return confirm('¿Seguro que quieres eliminar este cliente?');">
+                <button class="btn btn-sm btn-outline-danger">Borrar</button>
+              </form>
+            </td>
+
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (!clientes || clientes.length === 0) { %>
+    <div class="p-4 text-center text-muted">
+      No hay clientes todavía. Crea el primero arriba.
+    </div>
+  <% } %>
+</div>
+
+<script>
+  const input = document.getElementById("searchClientes");
+  const table = document.getElementById("tablaClientes");
+  input?.addEventListener("input", () => {
+    const q = input.value.toLowerCase();
+    [...table.tBodies[0].rows].forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+</script>
+
+<%- include("../partials/footer") %>
